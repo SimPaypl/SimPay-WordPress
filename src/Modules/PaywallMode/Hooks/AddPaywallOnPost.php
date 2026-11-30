@@ -85,11 +85,11 @@ class AddPaywallOnPost implements FilterInterface
      */
     private function handlePaywallForm(mixed $wpQuery): ?string
     {
-        if (!isset($_POST['_simpay_nonce']) || !wp_verify_nonce($_POST['_simpay_nonce'], 'simpay_nonce')) {
-            return '';
-        }
+        // A plain visit has no submitted form yet, so show the payment form instead of nothing.
+        $submitted = isset($_POST['sms_code'], $_POST['_simpay_nonce'])
+            && wp_verify_nonce($_POST['_simpay_nonce'], 'simpay_nonce');
 
-        if (isset($_POST['sms_code'])) {
+        if ($submitted) {
             if ($error = $this->validateSmsForm()) {
                 $this->renderSimPayPaymentForm(get_the_ID(), $error);
 
